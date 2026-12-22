@@ -19,6 +19,27 @@ const isProduction = process.env.VERCEL_ENV === 'production';
 // (CONTEXT D-01..D-05) would be interrupted by React's <ViewTransition> component
 // if this flag were on. See .planning/phases/05-hardening-optional-post-launch/
 // 05-RESEARCH.md §Pitfall 1 (and react.dev/reference/react/ViewTransition).
+const GARIMPO_URL = 'https://app.pansarini.dev';
+
+// Their images are still served from /client-previews on this site, so keep that route.
+const GARIMPO_PREVIEWS = [
+  'brothers-auto-center',
+  'casa-mora',
+  'crossfit-bahamut',
+  'docuras-dcleo',
+  'estudio-caju',
+  'fono-walace-souza',
+  'gabriela-minutti',
+  'impacto-training-club',
+  'milfit-importados',
+  'modelo-odonto',
+  'my-nail',
+  'odonto-castro',
+  'planer-fit',
+  'sos-pulmao',
+  'velozo-psicologia',
+];
+
 const nextConfig: NextConfig = {
   // Phase 1 baseline preserved — no images.remotePatterns needed (all images are
   // local static imports through next/image), no experimental flags.
@@ -31,6 +52,13 @@ const nextConfig: NextConfig = {
         has: [{ type: 'host', value: 'pansarinitech.vercel.app' }],
         destination: 'https://pansarini.dev/:path*',
         permanent: true,
+      },
+      // Only the entry point: /admin/leads stays reachable for the records left in the old CRM.
+      { source: '/admin', destination: GARIMPO_URL, permanent: false },
+      {
+        source: `/preview/:slug(${GARIMPO_PREVIEWS.join('|')})`,
+        destination: `${GARIMPO_URL}/p/:slug`,
+        permanent: false,
       },
       // Remove dates from blog post slugs (date-suffixed slugs are legacy)
       {
